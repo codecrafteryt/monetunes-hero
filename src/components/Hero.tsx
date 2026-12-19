@@ -1,37 +1,72 @@
-import { useRef, useState, type SubmitEvent } from 'react'
-import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { useState } from 'react'
+import { motion, type Variants } from 'motion/react'
 import { DEMO } from '../links'
-import { RoyaltyFlow } from './RoyaltyFlow'
-import { SocietyMarquee } from './SocietyMarquee'
+import { Orbit, type Phase } from './Orbit'
+import { RoyaltySearch } from './RoyaltySearch'
 
 const stagger: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
 }
 const rise: Variants = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0 },
 }
+const lift: Variants = {
+  hidden: { y: '110%' },
+  show: { y: 0, transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } },
+}
+
+const headline = ['Find', 'royalties', 'you’re', 'owed.']
+
+const promises = [
+  { strong: '200+ societies', rest: 'scanned worldwide' },
+  { strong: '100% ownership', rest: 'stays with you' },
+  { strong: 'No subscription,', rest: 'no upfront fee' },
+]
 
 export function Hero() {
+  const [phase, setPhase] = useState<Phase>('idle')
+
   return (
-    <section className="mx-auto flex min-h-dvh max-w-7xl flex-col px-6">
-      <div className="grid flex-1 items-center gap-12 pt-28 pb-12 md:grid-cols-2 md:gap-10 lg:pt-32 xl:gap-16">
-        <motion.div variants={stagger} initial="hidden" animate="show">
-          <motion.h1 variants={rise} className="text-display font-extrabold text-balance">
-            Find royalties you’re <span className="text-brand">owed</span>.
-          </motion.h1>
+    <section id="top" className="relative flex min-h-dvh flex-col overflow-hidden">
+      {/* Keeps the nav readable where the scanner passes behind it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-36 bg-linear-to-b from-canvas from-35% to-transparent md:block" />
+
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 md:justify-center">
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          animate="show"
+          className="relative z-10 pt-28 md:w-[46%] md:py-28"
+        >
+          <h1 className="text-display font-extrabold">
+            {headline.map((word) => (
+              // The padding leaves room for descenders inside the clip.
+              <span key={word} className="mr-[0.22em] -mb-[0.16em] inline-block overflow-clip pb-[0.16em]">
+                <motion.span variants={lift} className="inline-block">
+                  {word === 'owed.' ? (
+                    <>
+                      <span className="text-brand">owed</span>.
+                    </>
+                  ) : (
+                    word
+                  )}
+                </motion.span>{' '}
+              </span>
+            ))}
+          </h1>
           <motion.p
             variants={rise}
-            className="mt-6 max-w-[48ch] leading-relaxed text-fg-secondary md:mt-7 md:text-lg md:leading-7"
+            className="mt-6 max-w-[44ch] leading-relaxed text-fg-secondary md:mt-8 lg:text-xl lg:leading-8"
           >
             Monetunes scans 200+ collection societies to find black box royalties that belong to you. Keep 100%
             ownership.
           </motion.p>
-          <motion.div variants={rise} className="mt-8 max-w-xl">
-            <RoyaltySearch />
+          <motion.div variants={rise} className="mt-8 max-w-xl lg:mt-10">
+            <RoyaltySearch phase={phase} onPhaseChange={setPhase} />
           </motion.div>
-          <motion.div variants={rise} className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <motion.div variants={rise} className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-sm text-fg-secondary">Label, publisher or manager?</span>
             <a href={DEMO} className="btn btn-outline h-9 px-3.5 text-[13px]">
               Book a demo
@@ -39,100 +74,24 @@ export function Hero() {
           </motion.div>
         </motion.div>
 
-        <RoyaltyFlow className="mx-auto w-full max-w-md md:max-w-none" />
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.5 }}
-        className="border-t border-fg/8 pt-7 pb-10 md:pb-16"
-      >
-        <p className="mb-4 text-[11px] font-medium tracking-[0.2em] text-fg-secondary uppercase">
-          We reconcile across 200+ societies
-        </p>
-        <SocietyMarquee />
-      </motion.div>
-    </section>
-  )
-}
-
-const notes = {
-  empty: 'Enter an artist name or paste a Spotify link.',
-  demo: 'This rebuild has no backend, so the scan stops here.',
-}
-
-function RoyaltySearch() {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const [note, setNote] = useState<keyof typeof notes>()
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (!inputRef.current?.value.trim()) {
-      inputRef.current?.focus()
-      setNote('empty')
-      return
-    }
-    setNote('demo')
-  }
-
-  return (
-    <>
-      <form
-        role="search"
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row"
-      >
-        <label className="relative flex-1">
-          <span className="sr-only">Artist name or Spotify link</span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-secondary"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            ref={inputRef}
-            name="q"
-            type="text"
-            placeholder="Artist name or Spotify link"
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            aria-invalid={note === 'empty'}
-            aria-describedby="search-note"
-            onChange={() => setNote(undefined)}
-            className="h-12 w-full rounded-sm border border-fg/15 bg-surface pr-4 pl-11 transition-colors placeholder:text-fg-secondary focus:border-brand focus:outline-none aria-invalid:border-brand"
+        {/* Phones show the top of the scanner, rising from behind the strip below. */}
+        <div className="pointer-events-none relative mt-10 h-[84vw] md:absolute md:top-[55%] md:left-1/2 md:mt-0 md:h-auto md:-translate-y-1/2">
+          <Orbit
+            phase={phase}
+            className="absolute left-1/2 -ml-[60vw] w-[120vw] md:static md:ml-4 md:w-[82vw] lg:w-[min(60vw,54rem)]"
           />
-        </label>
-        <button type="submit" className="btn btn-primary h-12 px-7 text-sm">
-          Find my royalties
-        </button>
-      </form>
-
-      <div id="search-note" role="status">
-        <AnimatePresence initial={false}>
-          {note && (
-            <motion.div
-              key={note}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25 }}
-              className="overflow-hidden"
-            >
-              <p className="pt-3 text-sm text-fg-secondary">{notes[note]}</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
-    </>
+
+      <div className="relative z-10 border-t border-fg/10 bg-canvas">
+        <ul className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-6 text-sm text-fg-secondary sm:flex-row sm:justify-between lg:text-base">
+          {promises.map((promise) => (
+            <li key={promise.strong}>
+              <strong className="font-semibold text-fg">{promise.strong}</strong> {promise.rest}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   )
 }

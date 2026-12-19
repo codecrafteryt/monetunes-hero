@@ -29,7 +29,7 @@ export function Header() {
 
   let surface = 'border-transparent'
   if (open) surface = 'border-fg/12 bg-canvas'
-  else if (scrolled) surface = 'border-fg/12 bg-canvas/85 backdrop-blur-sm'
+  else if (scrolled) surface = 'border-fg/12 bg-canvas/95 backdrop-blur-sm'
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${surface}`}>
@@ -50,7 +50,7 @@ export function Header() {
           ))}
           <a
             href={calculator.href}
-            className="ml-1 rounded-sm border border-brand/20 bg-brand/5 px-2.5 py-1 text-sm font-semibold text-brand transition-colors hover:bg-brand/10"
+            className="ml-1 rounded-sm border border-brand/20 bg-brand/5 px-2.5 py-1 text-sm font-semibold text-brand-light transition-colors hover:bg-brand/10"
           >
             {calculator.label}
           </a>
@@ -107,7 +107,11 @@ export function Header() {
               className="mx-auto flex max-h-[calc(100dvh-4rem)] max-w-7xl flex-col overflow-y-auto px-6 pb-6"
             >
               {[...nav, calculator].map((link) => (
-                <a key={link.href} href={link.href} className="border-b border-fg/8 py-3.5 font-medium text-fg-secondary">
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="border-b border-fg/8 py-3.5 font-medium text-fg-secondary"
+                >
                   {link.label}
                 </a>
               ))}

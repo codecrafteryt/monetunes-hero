@@ -1,6 +1,15 @@
 import { MotionConfig } from 'motion/react'
+import { Artists } from './components/Artists'
+import { BlackBox } from './components/BlackBox'
+import { Culture } from './components/Culture'
+import { Deal } from './components/Deal'
+import { Faq } from './components/Faq'
+import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
+import { Lineup } from './components/Lineup'
+import { Steps } from './components/Steps'
+import { Story } from './components/Story'
 
 export default function App() {
   return (
@@ -8,7 +17,16 @@ export default function App() {
       <Header />
       <main>
         <Hero />
+        <Lineup />
+        <Story />
+        <BlackBox />
+        <Deal />
+        <Artists />
+        <Steps />
+        <Culture />
+        <Faq />
       </main>
+      <Footer />
     </MotionConfig>
   )
 }

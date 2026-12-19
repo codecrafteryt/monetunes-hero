@@ -1,9 +1,25 @@
-# Monetunes hero rebuild
+# Monetunes homepage redesign
 
-The hero from [monetunes.com](https://www.monetunes.com), rebuilt for the front-end test task.
+A new take on the [monetunes.com](https://www.monetunes.com) homepage, built for the front-end test task.
+The task was the hero. I carried the idea through the rest of the page so you can see where it leads.
 React 19, TypeScript, Tailwind CSS v4 and Motion, on Vite to match the production stack.
 
-Live: _add the Vercel URL here_
+Live: https://monetunes-hero-umber.vercel.app
+
+## The idea
+
+Every section shows what it says instead of only saying it.
+
+- **Hero.** The collection societies orbit Monetunes. Search for an artist and the scanner speeds up,
+  a sweep goes round once, and each society lights up as it passes.
+- **Lineup.** Artist names move with the scroll. Certified records slide out of their sleeves.
+- **Story.** Eight payments in eight places, in their own currencies, fly into one euro statement.
+- **Black box.** The reasons royalties get stuck are hidden in the dark. The cursor is a torch.
+- **Deal.** Drag the slider to see what you keep after the 15%.
+- **Artists, steps, culture, FAQ.** Portraits in a moving wall, three small working scenes, and a line
+  that goes viral as you scroll.
+
+The copy, colours, photos and logos are yours. The layout and interactions are new.
 
 ## Run it
 
@@ -18,50 +34,47 @@ npm run dev
 
 | File | What it holds |
 | --- | --- |
-| `src/components/Hero.tsx` | Layout, copy and the search form |
-| `src/components/RoyaltyFlow.tsx` | The animated society diagram, one SVG |
-| `src/components/SocietyMarquee.tsx` | The logo strip |
-| `src/components/Header.tsx` | Nav and mobile menu, there for context |
-| `src/index.css` | Design tokens (`@theme`), button classes, diagram keyframes |
+| `src/App.tsx` | The page, section by section |
+| `src/components/` | One file per section |
+| `src/components/Orbit.tsx` | The scanner used in the hero and the footer |
+| `src/content.ts` | Artist names and FAQ copy |
+| `src/index.css` | Design tokens (`@theme`), buttons, scanner, discs, slider |
 
 ## Decisions
 
-**Motion for entrances, CSS for loops.** The staggered reveal, the rails drawing in and the
-mobile menu use Motion, because they depend on React state and ordering. The marquee and the
-pulses in the diagram never stop and need no state, so they are plain CSS keyframes.
+**One piece of state in the hero.** It is `idle`, `scanning` or `done`. The form sets it, the scanner
+reads it from a `data-phase` attribute, and CSS does the rest.
 
-**The diagram is data.** Each society is one row in an array (logo, side, row, timing) and the
-rail geometry is computed from it. A society's pulse, the flash on its circle and the ring that
-lands on the tile share two CSS variables, so they cannot drift out of step.
+**The scanner is data.** Each society has an angle, a radius and a size. Its place, its pulse and the
+moment it lights up all come from those numbers. Add a logo to `assets/societies` and it joins the
+outer ring.
 
-**Fewer moving parts than the live one.** Production stacks 16 paths per rail to get a comet
-tail, which is 96 animated paths. Here each rail has a single pulse with a gradient stroke.
+**The story is tied to the scroll, not a timer.** It plays at the reader's pace and runs backwards too.
+Scroll values go straight to the DOM as motion values, so React does not render on every frame.
 
-**Two responsive changes, both on purpose.**
+**CSS for loops, Motion for the rest.** Spinning, pulses and the portrait wall never stop, so they are
+CSS keyframes.
 
-- The headline is fluid (`--text-display`) and stays on two lines. On an iPad in portrait
-  (820px) the live headline wraps to four.
-- The diagram stays on phones, under the form. Live hides it below 768px. It explains the
-  product faster than the copy does and it is now cheap to animate, so I think it earns the
-  space. If you disagree it is one class (`hidden md:block`) to put back.
+**Speeding up without a jump.** Changing a CSS animation's duration makes it skip. The scanner eases
+`playbackRate` through the Web Animations API instead.
 
-**Accessibility.** Reduced motion is respected in both Motion and CSS. The form has a real label,
-an inline error and a status region. The mobile menu sets `aria-expanded` and closes on Escape.
-Focus rings are visible everywhere.
+**Native controls.** The FAQ is `<details>` and the calculator is a range input, so the keyboard and
+screen readers work without extra code.
 
-**`noindex`.** This is a copy of your homepage on another domain, so it tells crawlers to stay
-away.
+**Reduced motion.** The loops stop and the story becomes a normal section with both messages and the
+finished statement.
+
+**`noindex`**, so this page does not compete with your homepage in search.
 
 ## Not included
 
-- The search has no API behind it. An empty submit is validated, a real query shows a note.
-- The "Use Cases" dropdown. The other nav links and "Book a demo" go to the live site.
+- There is no API behind the search. The scan is a preview, says so when it ends, and links to the
+  real calculator. It never shows an amount.
+- The figures in the story are an example and are labelled that way.
+- Sign in, sign up and the nav link to your live site and app.
 
 ## With more time
 
-- Prerender the page so the headline ships in the HTML instead of waiting for JS. It is the same
-  step that fixes the shared meta tags on the main site.
-- Motion is a large share of the JS here (about 114 kB gzipped in total). For a hero on its own,
-  CSS would do. I used it because the live site already ships it.
-- The 14px red "Free Royalty Calculator" link is about 3.9:1 against the black canvas. Fine for
-  the large headline, short of AA for small text. A lighter tint for small red text would fix it.
+- Prerender the page so the copy ships in the HTML. It is the same step that fixes the shared meta
+  tags on the main site.
+- Drive the scan from real progress events instead of a timer.
