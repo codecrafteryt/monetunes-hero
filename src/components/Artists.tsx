@@ -1,5 +1,8 @@
+import { useRef, type CSSProperties } from 'react'
+import { motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion } from 'motion/react'
 import { SITE } from '../links'
 import { Reveal } from './Reveal'
+import { Title } from './Words'
 
 const portraits = import.meta.glob<string>('../assets/artists/*.webp', { eager: true, import: 'default' })
 const logos = import.meta.glob<string>('../assets/labels/*.webp', { eager: true, import: 'default' })
@@ -27,9 +30,9 @@ const labels = Object.entries(logos).map(([path, src]) => ({
 export function Artists() {
   return (
     <section className="overflow-hidden py-24 md:py-36">
-      <Reveal className="wrap flex flex-wrap items-end justify-between gap-8">
+      <div className="wrap flex flex-wrap items-end justify-between gap-8">
         <div>
-          <h2 className="text-title font-extrabold">Powered by great artists.</h2>
+          <Title>Powered by great artists.</Title>
           <p className="mt-5 text-fg-secondary lg:text-xl">
             Join thousands of talented artists already collecting their royalties worldwide.
           </p>
@@ -37,31 +40,11 @@ export function Artists() {
         <a href={`${SITE}/case-studies`} className="btn btn-outline h-12 px-7">
           Read case studies
         </a>
-      </Reveal>
-
-      <div className="mt-14 flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none md:mt-20">
-        {/* Two copies back to back: the track slides by exactly one copy, then restarts unseen. */}
-        {[false, true].map((isCopy) => (
-          <ul key={String(isCopy)} aria-hidden={isCopy} className="flex items-start">
-            {artists.map((artist, i) => (
-              <li key={artist.file} className={`group mr-4 w-52 md:mr-6 md:w-72 ${i % 2 ? 'mt-12 md:mt-20' : ''}`}>
-                <div className="aspect-4/5 overflow-hidden bg-surface">
-                  <img
-                    src={portraits[`../assets/artists/${artist.file}.webp`]}
-                    alt=""
-                    loading="lazy"
-                    className="size-full object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
-                  />
-                </div>
-                <p className="mt-4 font-semibold md:text-lg">{artist.name}</p>
-                <p className="text-sm text-fg-secondary">{artist.genre}</p>
-              </li>
-            ))}
-          </ul>
-        ))}
       </div>
 
-      <div className="wrap mt-24 md:mt-32">
+      <Carousel />
+
+      <Reveal className="wrap mt-16 md:mt-24">
         <p className="text-lg text-fg-secondary">Our catalog is distributed by the world’s top labels</p>
         <ul className="mt-8 grid grid-cols-3 items-center gap-x-8 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
           {labels.map((label) => (
@@ -75,7 +58,62 @@ export function Artists() {
             </li>
           ))}
         </ul>
-      </div>
+      </Reveal>
     </section>
+  )
+}
+
+// Degrees per millisecond.
+const CRUISE = -0.004
+
+// The portraits stand in a circle and the visitor looks at them from inside it.
+function Carousel() {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref)
+  const reducedMotion = useReducedMotion()
+  const turn = useMotionValue(0)
+  const speed = useRef(CRUISE)
+  const dragging = useRef(false)
+
+  useAnimationFrame((_, delta) => {
+    if (!inView || dragging.current || reducedMotion) return
+    speed.current += (CRUISE - speed.current) * (1 - Math.exp(-delta / 700))
+    turn.set(turn.get() + speed.current * delta)
+  })
+
+  return (
+    <motion.div
+      ref={ref}
+      className="carousel mt-10 cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing md:mt-14"
+      onPanStart={() => {
+        dragging.current = true
+      }}
+      onPan={(_, info) => turn.set(turn.get() - info.delta.x * 0.06)}
+      onPanEnd={(_, info) => {
+        dragging.current = false
+        speed.current = info.velocity.x * -0.00006
+      }}
+    >
+      <div className="carousel-stage">
+        <motion.ul style={{ rotateY: turn }} className="carousel-ring">
+          {artists.map((artist, i) => (
+            <li
+              key={artist.file}
+              style={{ '--angle': `${(i * 360) / artists.length}deg` } as CSSProperties}
+              className="carousel-card group"
+            >
+              <img
+                src={portraits[`../assets/artists/${artist.file}.webp`]}
+                alt=""
+                draggable={false}
+                className="aspect-4/5 w-full bg-surface object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0"
+              />
+              <p className="mt-4 font-semibold md:text-xl">{artist.name}</p>
+              <p className="text-sm text-fg-secondary md:text-base">{artist.genre}</p>
+            </li>
+          ))}
+        </motion.ul>
+      </div>
+    </motion.div>
   )
 }

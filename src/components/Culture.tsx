@@ -1,12 +1,12 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import topPublisher from '../assets/top-publisher.avif'
 import { Reveal } from './Reveal'
+import { Title } from './Words'
 
 export function Culture() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'center 45%'] })
-  const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1])
 
   return (
     <section ref={ref} className="relative overflow-hidden py-28 md:py-44">
@@ -18,18 +18,14 @@ export function Culture() {
         aria-hidden="true"
         className="absolute inset-0 size-full max-md:opacity-30"
       >
-        <motion.path
-          d="M0 640C180 636 260 650 420 632S640 640 760 612s180-30 260-120S1150 180 1440-20"
-          style={{ pathLength }}
-          className="stroke-brand"
-          strokeWidth="3"
-          vectorEffect="non-scaling-stroke"
-        />
+        {[0, 1, 2, 3, 4, 5].map((echo) => (
+          <Wave key={echo} echo={echo} progress={scrollYProgress} />
+        ))}
       </svg>
 
       <div className="wrap relative grid items-center gap-16 md:grid-cols-[3fr_2fr] lg:gap-24">
         <Reveal>
-          <h2 className="text-title font-extrabold">Built for the speed of culture</h2>
+          <Title>Built for the speed of culture</Title>
           <p className="mt-8 max-w-[52ch] text-fg-secondary lg:text-xl lg:leading-8">
             Traditional royalty infrastructure is made for CDs and vinyl, not TikTok and streaming. It’s slow, unclear,
             and outdated.
@@ -53,5 +49,22 @@ export function Culture() {
         />
       </div>
     </section>
+  )
+}
+
+// Each echo trails the line above it, like a sound fading out.
+function Wave({ echo, progress }: { echo: number; progress: MotionValue<number> }) {
+  const pathLength = useTransform(progress, [echo * 0.06, 0.7 + echo * 0.06], [0, 1])
+
+  return (
+    <motion.path
+      d="M0 600C180 596 260 610 420 592S640 600 760 572s180-30 260-120S1150 140 1440-60"
+      transform={`translate(${echo * 26} ${echo * 18})`}
+      style={{ pathLength }}
+      className="stroke-brand"
+      strokeOpacity={1 - echo * 0.16}
+      strokeWidth={echo === 0 ? 4 : 2}
+      vectorEffect="non-scaling-stroke"
+    />
   )
 }

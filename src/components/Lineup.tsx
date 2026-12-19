@@ -1,12 +1,20 @@
 import { useRef, type CSSProperties } from 'react'
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+  type MotionValue,
+} from 'motion/react'
 import dipItLow from '../assets/covers/dip-it-low.webp'
 import losIlluminaty from '../assets/covers/los-illuminaty.webp'
 import mamazota from '../assets/covers/mamazota.webp'
 import robertaFlack from '../assets/covers/roberta-flack.webp'
 import theDay from '../assets/covers/the-day.webp'
 import { lineup } from '../content'
-import { Reveal } from './Reveal'
+import { Title } from './Words'
 
 const gold = { '--metal': '#d9a93a', '--metal-dark': '#8a6414' } as CSSProperties
 const platinum = { '--metal': '#b9bec6', '--metal-dark': '#6d737c' } as CSSProperties
@@ -59,17 +67,26 @@ export function Lineup() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
 
+  // The faster the scroll, the more the names lean into it.
+  const reducedMotion = useReducedMotion()
+  const { scrollY } = useScroll()
+  const speed = useVelocity(scrollY)
+  const lean = useSpring(useTransform(speed, [-3000, 3000], reducedMotion ? [0, 0] : [10, -10]), {
+    stiffness: 180,
+    damping: 28,
+  })
+
   return (
     <section ref={ref} className="overflow-hidden py-24 md:py-36">
-      <Reveal className="wrap">
-        <h2 className="max-w-[20ch] text-title font-extrabold">100K+ songs from the biggest names in music.</h2>
-      </Reveal>
+      <div className="wrap">
+        <Title className="max-w-[20ch]">100K+ songs from the biggest names in music.</Title>
+      </div>
 
-      <div className="mt-14 space-y-1 md:mt-20">
+      <motion.div style={{ skewX: lean }} className="mt-14 space-y-1 md:mt-20">
         {lineup.map((names, i) => (
           <NameRow key={names[0]} names={names} progress={scrollYProgress} reverse={i === 1} />
         ))}
-      </div>
+      </motion.div>
 
       <div className="wrap mt-20 md:mt-28">
         <p className="text-lg text-fg-secondary">Certified gold and platinum by RIAA</p>
@@ -115,7 +132,10 @@ function NameRow({ names, progress, reverse }: NameRowProps) {
       className="w-max text-[clamp(2.75rem,8vw,7.5rem)] leading-[1.08] font-extrabold tracking-[-0.045em] whitespace-nowrap"
     >
       {names.map((name, i) => (
-        <span key={name} className={i % 2 ? 'mr-[0.5em] text-fg/25' : 'mr-[0.5em]'}>
+        <span
+          key={name}
+          className={`mr-[0.5em] transition-colors duration-300 hover:text-brand ${i % 2 ? 'text-fg/25' : ''}`}
+        >
           {name}
         </span>
       ))}

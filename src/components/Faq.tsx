@@ -1,20 +1,20 @@
 import { faqs } from '../content'
 import { SITE } from '../links'
-import { Reveal } from './Reveal'
+import { Title } from './Words'
 
 export function Faq() {
   return (
     <section className="border-t border-fg/10 py-24 md:py-36">
       <div className="wrap grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
-        <Reveal className="lg:sticky lg:top-32 lg:self-start">
-          <h2 className="text-title font-extrabold">The questions artists ask first.</h2>
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <Title>The questions artists ask first.</Title>
           <p className="mt-6 text-fg-secondary">
             More questions?{' '}
             <a href={`${SITE}/pricing`} className="font-semibold text-fg underline underline-offset-4">
               See pricing and more answers
             </a>
           </p>
-        </Reveal>
+        </div>
 
         <div>
           {faqs.map((faq) => (

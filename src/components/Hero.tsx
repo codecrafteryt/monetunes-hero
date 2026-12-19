@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { motion, type Variants } from 'motion/react'
 import { DEMO } from '../links'
-import { Orbit, type Phase } from './Orbit'
+import type { Phase } from '../scan'
+import { Globe } from './Globe'
 import { RoyaltySearch } from './RoyaltySearch'
+import { Words } from './Words'
 
 const stagger: Variants = {
   hidden: {},
@@ -12,13 +14,6 @@ const rise: Variants = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0 },
 }
-const lift: Variants = {
-  hidden: { y: '110%' },
-  show: { y: 0, transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } },
-}
-
-const headline = ['Find', 'royalties', 'you’re', 'owed.']
-
 const promises = [
   { strong: '200+ societies', rest: 'scanned worldwide' },
   { strong: '100% ownership', rest: 'stays with you' },
@@ -30,7 +25,7 @@ export function Hero() {
 
   return (
     <section id="top" className="relative flex min-h-dvh flex-col overflow-hidden">
-      {/* Keeps the nav readable where the scanner passes behind it. */}
+      {/* Keeps the nav readable where the globe passes behind it. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-36 bg-linear-to-b from-canvas from-35% to-transparent md:block" />
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 md:justify-center">
@@ -41,20 +36,7 @@ export function Hero() {
           className="relative z-10 pt-28 md:w-[46%] md:py-28"
         >
           <h1 className="text-display font-extrabold">
-            {headline.map((word) => (
-              // The padding leaves room for descenders inside the clip.
-              <span key={word} className="mr-[0.22em] -mb-[0.16em] inline-block overflow-clip pb-[0.16em]">
-                <motion.span variants={lift} className="inline-block">
-                  {word === 'owed.' ? (
-                    <>
-                      <span className="text-brand">owed</span>.
-                    </>
-                  ) : (
-                    word
-                  )}
-                </motion.span>{' '}
-              </span>
-            ))}
+            <Words text="Find royalties you’re owed." accent="owed" />
           </h1>
           <motion.p
             variants={rise}
@@ -74,11 +56,11 @@ export function Hero() {
           </motion.div>
         </motion.div>
 
-        {/* Phones show the top of the scanner, rising from behind the strip below. */}
-        <div className="pointer-events-none relative mt-10 h-[84vw] md:absolute md:top-[55%] md:left-1/2 md:mt-0 md:h-auto md:-translate-y-1/2">
-          <Orbit
+        {/* Phones show the top of the globe, rising from behind the strip below. */}
+        <div className="relative mt-10 h-[84vw] md:absolute md:top-[55%] md:left-1/2 md:mt-0 md:h-auto md:-translate-y-1/2">
+          <Globe
             phase={phase}
-            className="absolute left-1/2 -ml-[60vw] w-[120vw] md:static md:ml-4 md:w-[82vw] lg:w-[min(60vw,54rem)]"
+            className="absolute left-1/2 -ml-[60vw] w-[120vw] md:static md:ml-10 md:w-[76vw] lg:w-[min(53vw,48rem)]"
           />
         </div>
       </div>

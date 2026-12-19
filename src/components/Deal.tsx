@@ -1,6 +1,7 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { motion, useScroll, useTransform } from 'motion/react'
 import { SITE } from '../links'
-import { Reveal } from './Reveal'
+import { Title } from './Words'
 
 const COMMISSION = 0.15
 const MIN = 100
@@ -19,15 +20,20 @@ export function Deal() {
   const [collected, setCollected] = useState(1000)
   const fee = collected * COMMISSION
 
+  // The section opens up from a panel to the full width of the page.
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 45%'] })
+  const clipPath = useTransform(scrollYProgress, [0, 1], ['inset(0% 12% 0% 12%)', 'inset(0% 0% 0% 0%)'])
+
   return (
-    <section className="bg-brand py-24 text-white md:py-36">
+    <motion.section ref={ref} style={{ clipPath }} className="bg-brand py-24 text-white md:py-36">
       <div className="wrap">
-        <Reveal className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-16">
-          <h2 className="text-title font-extrabold">Nothing upfront. We earn when you get paid.</h2>
+        <div className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-16">
+          <Title>Nothing upfront. We earn when you get paid.</Title>
           <p className="text-lg lg:text-xl">
             If we don’t collect anything for you, you pay nothing. That’s the whole model.
           </p>
-        </Reveal>
+        </div>
 
         <div className="mt-16 md:mt-24">
           <label className="block text-xl font-semibold md:text-2xl">
@@ -52,7 +58,9 @@ export function Deal() {
               <span className="font-semibold md:text-xl">is yours</span>
             </div>
             <div className="flex w-[15%] flex-col justify-between bg-canvas p-2.5 md:p-4 lg:p-6">
-              <span className="font-bold tabular-nums max-md:[writing-mode:vertical-rl] md:text-xl lg:text-3xl">{euros(fee)}</span>
+              <span className="font-bold tabular-nums max-md:[writing-mode:vertical-rl] md:text-xl lg:text-3xl">
+                {euros(fee)}
+              </span>
               <span className="text-sm max-md:[writing-mode:vertical-rl] md:text-base">our 15%</span>
             </div>
           </div>
@@ -76,6 +84,6 @@ export function Deal() {
           See full pricing
         </a>
       </div>
-    </section>
+    </motion.section>
   )
 }

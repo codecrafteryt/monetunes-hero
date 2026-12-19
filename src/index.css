@@ -22,14 +22,6 @@
   --text-title: clamp(2.25rem, 5.2vw, 4.5rem);
   --text-title--line-height: 1;
   --text-title--letter-spacing: -0.035em;
-
-  --animate-marquee: marquee 70s linear infinite;
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 @layer base {
@@ -67,151 +59,35 @@
   }
 }
 
-/*
- * The scanner. Each society sits at the end of an arm that starts in the
- * centre. Arms set --angle, --radius and --size (the last two in % of the
- * scanner's width), and everything below is worked out from those.
- */
-.orbit {
-  --scan: 4.5s;
-}
-
-/* The two thin rings sit where Orbit.tsx puts the societies: radius 27 and 42. */
-.orbit-disc {
-  background:
-    radial-gradient(
-      closest-side,
-      transparent 53.7%,
-      rgb(255 255 255 / 0.16) 53.9% 54.1%,
-      transparent 54.3% 83.7%,
-      rgb(255 255 255 / 0.16) 83.9% 84.1%,
-      transparent 84.3%
-    ),
-    radial-gradient(closest-side, #1c1013, #101010 45%, #0c0c0c);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
-  animation: spin 140s linear infinite;
-}
-
-/* Degree marks around the rim. */
-.orbit-disc::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgb(255 255 255 / 0.3) 0 0.25deg, transparent 0.25deg 3deg);
-  mask: radial-gradient(closest-side, transparent 96.5%, black 97%);
-}
-
-.orbit-core {
-  box-shadow:
-    0 0 0 1.2cqw #101010,
-    0 0 0 1.35cqw rgb(216 26 55 / 0.6);
-}
-
-.orbit-arm {
+/* A society's logo on the globe. Globe.tsx moves it on every frame. */
+.society {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc(var(--radius) * 1cqw);
-  height: 0;
-  transform-origin: left;
-  rotate: calc(var(--angle) * 1deg - 90deg);
-}
-
-.orbit-chip {
-  position: absolute;
-  right: calc(var(--size) * -0.5cqw);
-  top: calc(var(--size) * -0.5cqw);
   display: grid;
   place-items: center;
-  width: calc(var(--size) * 1cqw);
-  height: calc(var(--size) * 1cqw);
-  border: 1px solid rgb(255 255 255 / 0.16);
+  width: max(2.5rem, 7cqw);
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / 0.22);
   border-radius: 50%;
-  background: #181818;
-  rotate: calc(90deg - var(--angle) * 1deg);
+  background: #141414;
+  opacity: 0;
+  pointer-events: none;
   transition:
     border-color 0.4s,
     background-color 0.4s;
 }
 
-/* Turns against the disc, so the logos stay upright. */
-.orbit-chip > * {
-  animation: spin 140s linear infinite reverse;
-}
-
-.orbit-chip img {
+.society img {
   width: 62%;
   height: 62%;
   object-fit: contain;
   filter: brightness(0) invert(1);
 }
 
-.orbit-chip b {
-  color: var(--color-brand-light);
-  font-size: 3cqw;
-  letter-spacing: -0.03em;
-}
-
-.orbit-pulse {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 7cqw;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(to left, transparent, var(--color-brand));
-  opacity: 0;
-  animation: orbit-pulse 6s calc(var(--i) * -1.37s) cubic-bezier(0.5, 0, 0.8, 0.6) infinite;
-}
-
-.orbit-sweep {
-  background: conic-gradient(transparent 62%, rgb(216 26 55 / 0.55));
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-
-.orbit[data-phase='scanning'] .orbit-sweep {
-  opacity: 1;
-  animation: sweep var(--scan) linear;
-}
-
-.orbit:not([data-phase='idle']) .orbit-chip {
+.society[data-found] {
   border-color: var(--color-brand);
-  background-color: #3a0f18;
-}
-
-/* A chip lights up at the moment the sweep passes its angle. */
-.orbit[data-phase='scanning'] .orbit-chip {
-  transition-delay: calc(var(--angle) / 360 * var(--scan));
-}
-
-/* Own name, so the speed-up in Orbit.tsx finds only the disc and its logos. */
-@keyframes sweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orbit-pulse {
-  0% {
-    opacity: 0;
-    transform: translateX(calc((var(--radius) - var(--size) / 2 - 7) * 1cqw));
-  }
-  10% {
-    opacity: 1;
-  }
-  35%,
-  100% {
-    opacity: 0;
-    transform: translateX(11cqw);
-  }
+  background-color: var(--color-brand);
 }
 
 /* Certified records: the disc slides out of the sleeve and turns on hover. */
@@ -236,6 +112,33 @@
 .group:hover .disc,
 .group:focus-visible .disc {
   transform: translateX(46%) rotate(200deg);
+}
+
+/* Portraits on the inside of a cylinder. Twelve cards fill 360° when the radius is 1.87 card widths. */
+.carousel {
+  --card: clamp(15rem, 25vw, 25rem);
+  --radius: calc(var(--card) * 2.06);
+  perspective: calc(var(--card) * 3.4);
+  mask: linear-gradient(to right, transparent, black 12% 88%, transparent);
+}
+
+.carousel-stage {
+  width: var(--card);
+  margin-inline: auto;
+  padding-block: calc(var(--card) * 0.24);
+  transform: translateZ(calc(var(--radius) * 0.9));
+  transform-style: preserve-3d;
+}
+
+.carousel-ring {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.carousel-card {
+  grid-area: 1 / 1;
+  transform: rotateY(var(--angle)) translateZ(calc(var(--radius) * -1));
+  backface-visibility: hidden;
 }
 
 /* --fill is how far along the thumb is. */
@@ -279,17 +182,4 @@
 
 .faq[open]::details-content {
   height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-disc,
-  .orbit-chip > *,
-  .orbit-pulse,
-  .orbit[data-phase='scanning'] .orbit-sweep {
-    animation: none;
-  }
-
-  .orbit .orbit-sweep {
-    opacity: 0;
-  }
 }

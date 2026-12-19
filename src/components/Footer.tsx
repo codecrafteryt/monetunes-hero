@@ -1,7 +1,8 @@
+import { motion } from 'motion/react'
 import logo from '../assets/monetunes-logo.png'
 import { APP, DEMO, SITE } from '../links'
-import { Orbit } from './Orbit'
-import { Reveal } from './Reveal'
+import { Globe } from './Globe'
+import { Words } from './Words'
 
 const columns = [
   { title: 'Company', links: { Team: '/team', Catalog: '/catalog', Pricing: '/pricing' } },
@@ -27,25 +28,28 @@ const columns = [
 export function Footer() {
   return (
     <footer className="border-t border-fg/10">
-      <div className="relative overflow-hidden py-24 md:py-44">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-[-24vw] hidden -translate-y-1/2 lg:block"
-        >
-          <Orbit phase="done" className="w-[52vw]" />
+      <div className="relative flex flex-col justify-center overflow-hidden pt-24 lg:min-h-svh lg:py-24">
+        <div className="wrap relative z-10">
+          <motion.p
+            className="max-w-[13.5ch] text-[clamp(2.75rem,6.4vw,6.5rem)] leading-[0.94] font-extrabold tracking-[-0.045em]"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ staggerChildren: 0.07 }}
+          >
+            <Words text="The modern alternative to publishing deals." />
+          </motion.p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a href={`${APP}/signup`} className="btn btn-primary h-14 px-8">
+              Find my royalties
+            </a>
+            <a href={DEMO} className="btn btn-outline h-14 px-8">
+              Book a demo
+            </a>
+          </div>
         </div>
-        <div className="wrap relative">
-          <Reveal>
-            <p className="max-w-[16ch] text-display font-extrabold">The modern alternative to publishing deals.</p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <a href={`${APP}/signup`} className="btn btn-primary h-14 px-8">
-                Find my royalties
-              </a>
-              <a href={DEMO} className="btn btn-outline h-14 px-8">
-                Book a demo
-              </a>
-            </div>
-          </Reveal>
+        <div className="my-6 grid place-items-center lg:absolute lg:inset-y-0 lg:right-[4vw] lg:my-0">
+          <Globe phase="done" className="w-[92vw] max-w-lg lg:w-[40vw] lg:max-w-none" />
         </div>
       </div>
 

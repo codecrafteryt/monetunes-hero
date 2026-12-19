@@ -1,7 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
-import { motion, useMotionTemplate, useScroll, useSpring } from 'motion/react'
+import { motion, useMotionTemplate, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { APP, SITE } from '../links'
-import { Reveal } from './Reveal'
+import { Title } from './Words'
 
 const reasons = ['unmatched', 'writer unknown', 'no one to pay', 'unclaimed', 'missing credit', 'not registered']
 const lines = Array.from({ length: 16 }, (_, i) =>
@@ -40,13 +40,13 @@ export function BlackBox() {
       <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black via-black/85 to-transparent max-lg:bg-black/75 lg:via-45% lg:to-75%" />
 
       <div className="wrap relative">
-        <Reveal className="max-w-2xl">
-          <h2 className="text-title font-extrabold">Billions in royalties never reach the artists who earned them.</h2>
-          <p className="mt-8 text-lg leading-relaxed text-fg lg:text-xl">
+        <div className="max-w-3xl">
+          <Title>Billions in royalties never reach the artists who earned them.</Title>
+          <LitText className="mt-10 text-2xl leading-snug font-semibold tracking-tight lg:text-[2rem]">
             Every year, billions in royalties go unclaimed, stuck in a black box because no one knows who to pay. Even
             registered with a PRO, most artists are missing money without a publishing deal.
-          </p>
-          <p className="mt-5 leading-relaxed text-fg-secondary lg:text-lg">
+          </LitText>
+          <p className="mt-8 max-w-[60ch] leading-relaxed text-fg-secondary lg:text-lg">
             Monetunes recovers what’s yours across 200+ collection societies: performance, mechanical, and the royalties
             that labels and distributors typically don’t collect.
           </p>
@@ -58,10 +58,32 @@ export function BlackBox() {
               How it works
             </a>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   )
+}
+
+// Comes out of the dark one word at a time as it moves up the screen.
+function LitText({ children, className }: { children: string; className: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 50%'] })
+  const words = children.split(' ')
+
+  return (
+    <p ref={ref} className={className}>
+      {words.map((word, i) => (
+        <LitWord key={i} progress={scrollYProgress} range={[i / words.length, (i + 3) / (words.length + 3)]}>
+          {word}
+        </LitWord>
+      ))}
+    </p>
+  )
+}
+
+function LitWord({ children, progress, range }: { children: string; progress: MotionValue<number>; range: number[] }) {
+  const opacity = useTransform(progress, range, [0.15, 1])
+  return <motion.span style={{ opacity }}>{children} </motion.span>
 }
 
 function Field({ className }: { className: string }) {

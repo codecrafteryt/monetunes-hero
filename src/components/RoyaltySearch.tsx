@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { SITE } from '../links'
-import type { Phase } from './Orbit'
-
-// Keep in step with --scan in index.css.
-const SCAN_SECONDS = 4.5
+import { SCAN_SECONDS, type Phase } from '../scan'
 
 type Props = { phase: Phase; onPhaseChange: (phase: Phase) => void }
 
